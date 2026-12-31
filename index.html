@@ -45,35 +45,6 @@
 
     body.locked { overflow: hidden; height: 100vh; }
 
-    /* SAMPLE PIECE WATERMARK */
-    .sample-watermark {
-      position: fixed;
-      inset: 0;
-      z-index: 950;
-      pointer-events: none;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      align-content: space-around;
-      justify-items: center;
-      row-gap: 40px;
-    }
-
-    .sample-watermark span {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      color: rgba(120, 35, 35, 0.14);
-      transform: rotate(-32deg);
-      white-space: nowrap;
-      user-select: none;
-      border: 1.5px solid rgba(120, 35, 35, 0.12);
-      padding: 4px 10px;
-      border-radius: 4px;
-    }
-
     .app {
       max-width: 440px;
       margin: 0 auto;
@@ -680,18 +651,6 @@
 </head>
 <body class="locked">
 
-  <!-- SAMPLE PIECE WATERMARK (Remove after payment) -->
-  <div class="sample-watermark" aria-hidden="true">
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-    <span>SAMPLE PIECE</span>
-  </div>
-
   <!-- Background Music -->
   <audio id="bgMusic" loop preload="auto">
     <source src="wedding-music.mp3" type="audio/mpeg" />
@@ -1066,69 +1025,74 @@
 
     // Scratch to Reveal (Auto-reveals at 30%)
     var canvas = document.getElementById('scratchCanvas');
-    var ctx = canvas ? canvas.getContext('2d') : null;
-    var revealed = false;
-    var isScratching = false;
+    var scratchInited = false;
 
     function initScratch() {
-      if (!canvas || !ctx) return;
-      var w = canvas.offsetWidth;
-      var h = canvas.offsetHeight;
-      if (!w || !h) return;
+      if (!canvas || scratchInited) return;
+      scratchInited = true;
+
+      var ctx = canvas.getContext('2d');
+      var w = canvas.offsetWidth || 226;
+      var h = canvas.offsetHeight || 138;
       canvas.width = w;
       canvas.height = h;
 
       var grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#d4af37');
-      grad.addColorStop(0.5, '#c69a4a');
-      grad.addColorStop(1, '#a97b32');
+      grad.addColorStop(0, '#d6bc98');
+      grad.addColorStop(0.5, '#b8925a');
+      grad.addColorStop(1, '#9c7844');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.fillStyle = '#fff9ee';
-      ctx.font = '600 13px Montserrat, sans-serif';
+      ctx.fillStyle = '#4e3629';
+      ctx.font = '600 11px Montserrat, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('SCRATCH TO REVEAL', w / 2, h / 2 + 5);
+      ctx.fillText('SCRATCH HERE', w / 2, h / 2 - 4);
+      ctx.font = '400 9px Montserrat, sans-serif';
+      ctx.fillText('TO REVEAL DATE', w / 2, h / 2 + 12);
+
+      var isDrawing = false;
+      var revealed = false;
 
       function getPos(e) {
         var rect = canvas.getBoundingClientRect();
         var clientX = e.touches ? e.touches[0].clientX : e.clientX;
         var clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
+        return {
+          x: (clientX - rect.left) * (w / rect.width),
+          y: (clientY - rect.top) * (h / rect.height)
+        };
       }
 
       function scratch(e) {
-        if (!isScratching || revealed) return;
+        if (!isDrawing || revealed) return;
         e.preventDefault();
         var pos = getPos(e);
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, 22, 0, Math.PI * 2);
+        ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
         ctx.fill();
-        checkReveal();
-      }
 
-      function checkReveal() {
-        var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        var data = ctx.getImageData(0, 0, w, h).data;
         var cleared = 0;
         var total = data.length / 4;
         for (var i = 3; i < data.length; i += 4) {
           if (data[i] < 128) cleared++;
         }
-        if (cleared / total > 0.30) {
+        if (cleared / total > 0.3) {
           revealed = true;
           canvas.style.opacity = '0';
           canvas.style.pointerEvents = 'none';
         }
       }
 
-      canvas.addEventListener('mousedown', function (e) { isScratching = true; scratch(e); });
+      canvas.addEventListener('mousedown', function (e) { isDrawing = true; scratch(e); });
       canvas.addEventListener('mousemove', scratch);
-      window.addEventListener('mouseup', function () { isScratching = false; });
+      window.addEventListener('mouseup', function () { isDrawing = false; });
 
-      canvas.addEventListener('touchstart', function (e) { isScratching = true; scratch(e); }, { passive: false });
+      canvas.addEventListener('touchstart', function (e) { isDrawing = true; scratch(e); }, { passive: false });
       canvas.addEventListener('touchmove', scratch, { passive: false });
-      window.addEventListener('touchend', function () { isScratching = false; });
+      canvas.addEventListener('touchend', function () { isDrawing = false; });
     }
   </script>
 </body>
