@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Grishma &amp; Navdeep | Wedding Invitation</title>
-    <!-- WhatsApp / Social Media Link Preview -->
+  <!-- WhatsApp / Social Media Link Preview -->
   <meta property="og:title" content="Grishma & Navdeep — Wedding Invitation" />
   <meta property="og:description" content="26 & 27 January 2027 • Kanti Palace, Dhar, M.P. You are cordially invited!" />
   <meta property="og:image" content="https://111whitedevil.github.io/Grishma-Navdeep-Wedding-Card/photo3.jpg" />
@@ -29,7 +29,7 @@
       --gold-soft: rgba(184, 146, 90, 0.55);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html {
       scroll-behavior: smooth;
       scroll-snap-type: y proximity;
@@ -777,7 +777,7 @@
       <img class="floral-strip" src="floral-divider.png" alt="" />
     </div>
 
-    <!-- FESTIVITIES (26 & 27 January 2027 only - NO duplicate timeline) -->
+    <!-- FESTIVITIES (26 & 27 January 2027 only) -->
     <section class="alt reveal">
       <div class="eyebrow">The Festivities</div>
       <div class="script-title">Days filled with joy</div>
@@ -1072,14 +1072,17 @@
         ctx.beginPath();
         ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
         ctx.fill();
+        checkReveal();
+      }
 
+      function checkReveal() {
         var data = ctx.getImageData(0, 0, w, h).data;
         var cleared = 0;
         var total = data.length / 4;
         for (var i = 3; i < data.length; i += 4) {
           if (data[i] < 128) cleared++;
         }
-        if (cleared / total > 0.3) {
+        if (cleared / total > 0.30) {
           revealed = true;
           canvas.style.opacity = '0';
           canvas.style.pointerEvents = 'none';
@@ -1092,7 +1095,7 @@
 
       canvas.addEventListener('touchstart', function (e) { isDrawing = true; scratch(e); }, { passive: false });
       canvas.addEventListener('touchmove', scratch, { passive: false });
-      canvas.addEventListener('touchend', function () { isDrawing = false; });
+      window.addEventListener('touchend', function () { isDrawing = false; });
     }
   </script>
 </body>
